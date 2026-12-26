@@ -6,7 +6,7 @@
 
 ### Fixed
 
-- **Windows native window chrome (Wails + Electron):** Wails now applies Windows dark/light custom titlebar and border theme matching the monochrome showcase aesthetic; Electron hides the classic Windows menu bar, sets the app icon, waits for `ready-to-show`, and syncs `nativeTheme` + background colour with the in-app theme toggle
+- **Windows native window chrome & crisp HiDPI (Wails + Electron):** Restored `PerMonitorV2` DPI awareness and Windows 10/11 compatibility in Wails `app.manifest` (fixes blurry bitmap-scaled rendering on 125%/150% displays); Wails now applies Windows dark/light custom titlebar and border theme matching the monochrome showcase aesthetic; Electron hides the classic Windows menu bar, sets the app icon, waits for `ready-to-show`, and syncs `nativeTheme` + background colour with the in-app theme toggle
 - **Electron asset & font loading:** Vite now builds with `base: './'` so JS, CSS, and the bundled `Bungee` font resolve reliably under Electron `file://` as well as Wails; removed unused 383 KB `galaxy.jpg` and made Electron's `build:ui` script cross-platform without `bash -c`
 - **Windows form controls & scrollbars:** Added `color-scheme: dark` / `light`, custom monochrome checkboxes, radios, `<select>` chevrons, range sliders, visible thin scrollbars, and light-theme text selection styling
 - **Layout, clipping, and UI scaling:** Settings now uses the shared `.panel-header` bar and right-edge scroll container; Sidebar overflow menus render in a viewport-clamped fixed layer instead of clipping inside `.network-list`; Connect screen scrolls cleanly on short viewports; UI scale live-previews while dragging and scales panel headers, status bar, badges, and peer table columns
