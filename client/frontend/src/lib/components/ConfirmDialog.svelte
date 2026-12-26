@@ -62,19 +62,19 @@
   .confirm-overlay {
     position: fixed;
     inset: 0;
-    z-index: var(--z-modal);
+    z-index: var(--z-confirm, 120);
     display: grid;
     place-items: center;
     padding: 20px;
-    background: rgba(0, 0, 0, 0.72);
+    background: var(--overlay-bg);
     animation: confirmFade 0.14s ease-out;
   }
   .confirm-dialog {
-    width: min(380px, 100%);
+    width: min(calc(380px * var(--ui-scale)), 100%);
     padding: 20px;
     background: var(--bg-surface);
     border: 1px solid var(--border-light);
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.34);
+    box-shadow: var(--shadow-modal);
   }
   h2 {
     margin: 0 0 10px;

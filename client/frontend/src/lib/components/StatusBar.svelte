@@ -115,7 +115,6 @@
   .status-right {
     flex: 1 1 auto;
     justify-content: flex-end;
-    opacity: 0.92;
   }
   .status-item {
     display: inline-flex;
@@ -154,7 +153,8 @@
     background: var(--error-surface);
   }
   .disconnect-btn:focus-visible {
-    outline-offset: 1px;
+    outline: 2px solid var(--focus-ring);
+    outline-offset: -2px;
   }
   .degraded { color: var(--warning); }
   .sq {
@@ -166,9 +166,12 @@
   }
   .sq.sq-connected { background: var(--success); }
   .sq.sq-warn { background: var(--warning); }
+  @media (max-width: 920px) {
+    .status-server { display: none; }
+  }
   @media (max-width: 760px) {
     .status-right { gap: 8px; }
-    .status-server, .status-room, .status-ver { display: none; }
+    .status-room, .status-ver { display: none; }
   }
 </style>
 

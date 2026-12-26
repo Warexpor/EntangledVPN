@@ -7,8 +7,19 @@
     <meta http-equiv="pragma" content="no-cache" />
     <meta http-equiv="expires" content="0" />
     <title>Entangled VPN</title>
-    <script type="module" crossorigin src="./assets/index-WN46y-J9.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BA3xmHUU.css">
+    <style>
+      html, body { background: #050505; }
+      html.light-theme, html.light-theme body { background: #f5f5f5; }
+    </style>
+    <script>
+      try {
+        if (localStorage.getItem('entangled_theme') === 'light') {
+          document.documentElement.classList.add('light-theme');
+        }
+      } catch (_) {}
+    </script>
+    <script type="module" crossorigin src="./assets/index-C_uAk7tl.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CCG6OpsP.css">
   </head>
   <body>
     <div id="app"></div>

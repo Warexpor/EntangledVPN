@@ -21,6 +21,8 @@
   let prevView = 'network'
   let menuOpen = null
   let menuPos = { top: 0, left: 0 }
+  let menuEl = null
+  let menuTriggerEl = null
   let createDialog
   let joinDialog
   let confirmRequest = null
@@ -53,16 +55,27 @@
     window.removeEventListener('resize', onGlobalClick)
   })
 
+  function closeMenu(restoreFocus = false) {
+    menuOpen = null
+    if (restoreFocus && menuTriggerEl) {
+      const btn = menuTriggerEl
+      menuTriggerEl = null
+      tick().then(() => btn.focus())
+    } else {
+      menuTriggerEl = null
+    }
+  }
+
   function onGlobalKey(e) {
     if (e.key === 'Escape') {
-      if (menuOpen) { menuOpen = null; return }
+      if (menuOpen) { closeMenu(true); return }
       if (showCreate) { closeCreate(); return }
       if (showJoin) { closeJoin(); return }
     }
   }
 
   function onGlobalClick() {
-    menuOpen = null
+    if (menuOpen) closeMenu(false)
   }
 
   async function loadSavedRooms() {
@@ -283,22 +296,60 @@
   function toggleMenu(e, name) {
     e.stopPropagation()
     if (menuOpen === name) {
-      menuOpen = null
+      closeMenu(true)
       return
     }
-    const rect = e.currentTarget.getBoundingClientRect()
-    const menuWidth = 176
-    const estHeight = 160
+    const trigger = e.currentTarget
+    const rect = trigger.getBoundingClientRect()
+    const scale = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui-scale')) || 1
+    const isActive = $status.room === name
+    const itemCount = 2 + (isActive ? 1 : 0) + (isActive && $status.isOwner ? 1 : 0)
+    const menuWidth = Math.round(176 * scale)
+    const itemHeight = Math.round(38 * scale)
+    const estHeight = itemCount * itemHeight + 4
     const left = Math.max(8, Math.min(rect.right - menuWidth, window.innerWidth - menuWidth - 8))
     const openAbove = rect.bottom + estHeight > window.innerHeight - 12 && rect.top > estHeight
-    const top = openAbove ? Math.max(8, rect.top - estHeight) : Math.min(rect.bottom + 4, window.innerHeight - 48)
+    const top = openAbove
+      ? Math.max(8, rect.top - estHeight - 4)
+      : Math.max(8, Math.min(rect.bottom + 4, window.innerHeight - estHeight - 8))
     menuPos = { top, left }
+    menuTriggerEl = trigger
     menuOpen = name
+    tick().then(() => {
+      menuEl?.querySelector('[role="menuitem"]')?.focus()
+    })
+  }
+
+  function onMenuKeydown(e) {
+    if (e.key === 'Escape') {
+      e.preventDefault()
+      closeMenu(true)
+      return
+    }
+    if (!menuEl) return
+    const items = [...menuEl.querySelectorAll('[role="menuitem"]')]
+    if (!items.length) return
+    const idx = items.indexOf(document.activeElement)
+    if (e.key === 'ArrowDown') {
+      e.preventDefault()
+      items[(idx + 1 + items.length) % items.length].focus()
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault()
+      items[(idx - 1 + items.length) % items.length].focus()
+    } else if (e.key === 'Home') {
+      e.preventDefault()
+      items[0].focus()
+    } else if (e.key === 'End') {
+      e.preventDefault()
+      items[items.length - 1].focus()
+    } else if (e.key === 'Tab') {
+      closeMenu(false)
+    }
   }
 
   function menuAction(e, fn) {
     e.stopPropagation()
-    menuOpen = null
+    closeMenu(false)
     fn()
   }
 
@@ -416,8 +467,9 @@
       style="top: {menuPos.top}px; left: {menuPos.left}px;"
       role="menu"
       tabindex="-1"
+      bind:this={menuEl}
       on:click|stopPropagation
-      on:keydown|stopPropagation
+      on:keydown|stopPropagation={onMenuKeydown}
     >
       <button type="button" role="menuitem" class="menu-item" on:click={(e) => menuAction(e, () => copyInvite(activeMenuRoom))}>
         {$t.copy_invite}
@@ -664,19 +716,19 @@
   .overflow-menu {
     position: fixed;
     z-index: var(--z-menu);
-    min-width: 176px;
+    min-width: calc(176px * var(--ui-scale));
     background: var(--bg-raised);
     border: 1px solid var(--border-light);
     display: flex;
     flex-direction: column;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    box-shadow: var(--shadow-menu);
   }
   .menu-item {
     background: none;
     border: none;
     text-align: left;
-    padding: 10px 12px;
-    min-height: 36px;
+    padding: calc(9px * var(--ui-scale)) 12px;
+    min-height: calc(36px * var(--ui-scale));
     color: var(--text-primary);
     font-family: var(--font-mono);
     font-size: var(--font-size-sm);
@@ -712,7 +764,7 @@
   .modal-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(0,0,0,0.7);
+    background: var(--overlay-bg);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -726,9 +778,9 @@
   .modal {
     background: var(--bg-surface);
     border: 1px solid var(--border-light);
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+    box-shadow: var(--shadow-modal);
     padding: 20px;
-    width: min(340px, calc(100vw - 32px));
+    width: min(calc(340px * var(--ui-scale)), calc(100vw - 32px));
     max-height: 80vh;
     overflow-y: auto;
     display: flex;

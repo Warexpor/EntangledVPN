@@ -207,11 +207,11 @@
     overflow-y: auto;
   }
   .connect-form, .connected-info {
-    width: min(360px, 100%);
+    width: min(calc(360px * var(--ui-scale)), 100%);
     margin: auto 0;
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: calc(16px * var(--ui-scale));
     animation: connectIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
   @keyframes connectIn {
@@ -220,11 +220,11 @@
   }
   .brand-block {
     text-align: center;
-    margin-bottom: 12px;
+    margin-bottom: calc(12px * var(--ui-scale));
   }
   .brand {
     font-family: var(--font-display);
-    font-size: clamp(36px, 7vw, 48px);
+    font-size: clamp(32px, calc(46px * var(--ui-scale)), 62px);
     font-weight: 400;
     letter-spacing: 0.02em;
     text-transform: uppercase;
@@ -254,8 +254,8 @@
     background: var(--input-bg);
     border: 1px solid var(--border-light);
     color: var(--text-bright);
-    padding: 13px 14px;
-    min-height: 44px;
+    padding: calc(12px * var(--ui-scale)) 14px;
+    min-height: calc(44px * var(--ui-scale));
     font-family: var(--font-mono);
     font-size: var(--font-size);
     transition: border-color 0.15s ease, background 0.15s ease;
@@ -284,8 +284,8 @@
   }
   .connect-btn, .disconnect-btn, .secondary-btn {
     border: none;
-    padding: 15px 18px;
-    min-height: 48px;
+    padding: calc(14px * var(--ui-scale)) 18px;
+    min-height: calc(48px * var(--ui-scale));
     font-family: var(--font-mono);
     font-size: var(--font-size);
     cursor: pointer;

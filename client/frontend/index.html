@@ -7,6 +7,17 @@
     <meta http-equiv="pragma" content="no-cache" />
     <meta http-equiv="expires" content="0" />
     <title>Entangled VPN</title>
+    <style>
+      html, body { background: #050505; }
+      html.light-theme, html.light-theme body { background: #f5f5f5; }
+    </style>
+    <script>
+      try {
+        if (localStorage.getItem('entangled_theme') === 'light') {
+          document.documentElement.classList.add('light-theme');
+        }
+      } catch (_) {}
+    </script>
   </head>
   <body>
     <div id="app"></div>

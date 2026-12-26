@@ -23,6 +23,9 @@
     const isLight = $settings.theme === 'light'
     document.documentElement.classList.toggle('light-theme', isLight)
     try {
+      localStorage.setItem('entangled_theme', isLight ? 'light' : 'dark')
+    } catch (_) {}
+    try {
       if (isLight) {
         window.runtime?.WindowSetLightTheme?.()
         window.runtime?.WindowSetBackgroundColour?.(245, 245, 245, 255)
@@ -178,6 +181,7 @@
           aria-valuemin="180"
           aria-valuemax="400"
           aria-valuenow={sidebarWidth}
+          aria-valuetext="{sidebarWidth}px"
           tabindex="0"
           on:mousedown={onDragStart}
           on:keydown={onDragKeydown}
@@ -315,7 +319,7 @@
     position: fixed;
     left: 12px;
     right: 12px;
-    bottom: calc(var(--statusbar-height) + 12px);
+    bottom: calc(var(--statusbar-height) + 12px * var(--ui-scale));
     z-index: var(--z-alert);
     display: flex;
     align-items: center;

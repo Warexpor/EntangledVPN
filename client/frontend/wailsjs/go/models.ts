@@ -120,6 +120,7 @@ export namespace main {
 	    available: boolean;
 	    notes: string;
 	    assetURL: string;
+	    sha256: string;
 	
 	    static createFrom(source: any = {}) {
 	        return new UpdateInfo(source);
@@ -132,6 +133,7 @@ export namespace main {
 	        this.available = source["available"];
 	        this.notes = source["notes"];
 	        this.assetURL = source["assetURL"];
+	        this.sha256 = source["sha256"];
 	    }
 	}
 

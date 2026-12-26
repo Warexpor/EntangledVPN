@@ -6,16 +6,16 @@
   "main": "main.mjs",
   "type": "module",
   "scripts": {
-    "postinstall": "bash scripts/ensure-electron.sh || true",
-    "build:sidecar": "bash scripts/build-sidecar.sh",
+    "postinstall": "node scripts/ensure-electron.mjs",
+    "build:sidecar": "node scripts/build-sidecar.mjs",
     "build:ui": "npm --prefix ../client/frontend install && npm --prefix ../client/frontend run build -- --base=./ --outDir ../../electron/ui-dist --emptyOutDir",
     "build": "npm run build:sidecar && npm run build:ui",
-    "start": "bash scripts/ensure-electron.sh && npm run build:sidecar && electron .",
-    "dev": "bash scripts/ensure-electron.sh && npm run build:sidecar && electron . --dev",
+    "start": "node scripts/ensure-electron.mjs && npm run build:sidecar && electron .",
+    "dev": "node scripts/ensure-electron.mjs && npm run build:sidecar && electron . --dev",
     "pack:linux": "npm run build && electron-builder --linux AppImage dir",
     "install:linux": "bash scripts/install-linux.sh",
-    "pack:win": "npm run build:ui && GOOS=windows GOARCH=amd64 npm run build:sidecar && electron-builder --win nsis --x64 -c.win.signAndEditExecutable=false",
-    "pack:win:dir": "npm run build:ui && GOOS=windows GOARCH=amd64 npm run build:sidecar && electron-builder --win dir --x64 -c.win.signAndEditExecutable=false"
+    "pack:win": "npm run build:ui && node scripts/build-sidecar.mjs --os=windows --arch=amd64 && electron-builder --win nsis --x64 -c.win.signAndEditExecutable=false",
+    "pack:win:dir": "npm run build:ui && node scripts/build-sidecar.mjs --os=windows --arch=amd64 && electron-builder --win dir --x64 -c.win.signAndEditExecutable=false"
   },
   "build": {
     "appId": "app.entangled.vpn",
@@ -27,7 +27,9 @@
     "files": [
       "main.mjs",
       "preload.cjs",
-      "package.json"
+      "package.json",
+      "build/icon.ico",
+      "build/icon.png"
     ],
     "extraResources": [
       {

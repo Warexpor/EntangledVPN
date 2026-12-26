@@ -1,5 +1,5 @@
 <script>
-  import { afterUpdate } from 'svelte'
+  import { afterUpdate, tick } from 'svelte'
   import {
     chatMessages, chatTarget, status, view, settings,
     addNotification, addChatMessage, updateMessageStatus, markThreadRead, activeThreadKey
@@ -15,7 +15,9 @@
   $: currentThreadKey = activeThreadKey()
   $: if ($view === 'chat' && currentThreadKey !== lastReadKey) {
     lastReadKey = currentThreadKey
+    isNearBottom = true
     markThreadRead(currentThreadKey)
+    tick().then(scrollToBottom)
   }
 
   afterUpdate(() => {
@@ -26,8 +28,15 @@
 
   function onScroll() {
     if (!chatContainer) return
+    const scale = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui-scale')) || 1
     const diff = chatContainer.scrollHeight - chatContainer.scrollTop - chatContainer.clientHeight
-    isNearBottom = diff < 60
+    isNearBottom = diff < 60 * scale
+  }
+
+  function scrollToBottom() {
+    if (!chatContainer) return
+    chatContainer.scrollTop = chatContainer.scrollHeight
+    isNearBottom = true
   }
 
   async function sendMessage() {
@@ -135,6 +144,7 @@
     <span class="chat-title panel-title">{title}</span>
   </div>
 
+  <div class="chat-body">
   <div class="chat-messages" role="log" aria-live="polite" aria-label={$t.chat} bind:this={chatContainer} on:scroll={onScroll}>
     {#if $chatMessages.length === 0}
       <div class="empty-chat">
@@ -153,15 +163,22 @@
         <div class="msg" class:self={msg.isSelf}>
           <div class="msg-meta">
             <span class="msg-nick">{msg.isSelf ? ($settings.nickname || $t.you_self) : msg.nickname}</span>
+            <span class="msg-time">{new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
             {#if msg.status === 'pending'}<span class="msg-status">…</span>{/if}
             {#if msg.status === 'failed'}
               <button class="retry-btn" on:click={() => retryMessage(msg)} aria-label={$t.retry}>{$t.retry}</button>
             {/if}
           </div>
-          <div class="msg-body" title={new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}>{msg.message}</div>
+          <div class="msg-body">{msg.message}</div>
         </div>
       {/if}
     {/each}
+  </div>
+  {#if !isNearBottom && $chatMessages.length > 0}
+    <button type="button" class="scroll-bottom-btn" on:click={scrollToBottom} aria-label="Scroll to latest messages">
+      [ ↓ ]
+    </button>
+  {/if}
   </div>
 
   <div class="chat-input-area">
@@ -209,11 +226,35 @@
   .chat-title {
     min-width: 0;
   }
+  .chat-body {
+    flex: 1;
+    min-height: 0;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
   .chat-messages {
     flex: 1;
     overflow-y: auto;
     padding: 16px;
     min-height: 0;
+  }
+  .scroll-bottom-btn {
+    position: absolute;
+    right: 16px;
+    bottom: 12px;
+    padding: 4px 10px;
+    background: var(--bg-raised);
+    border: 1px solid var(--border-light);
+    color: var(--text-bright);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-xs);
+    box-shadow: var(--shadow-menu);
+    transition: border-color 0.12s ease, background 0.12s ease;
+  }
+  .scroll-bottom-btn:hover {
+    border-color: var(--border-hover);
+    background: var(--bg-hover);
   }
   .empty-chat {
     text-align: center;
@@ -240,23 +281,31 @@
   }
   .msg.self { margin-left: auto; text-align: right; }
   .msg-meta {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
     font-size: var(--font-size-xs);
     color: var(--text-muted);
-    margin-bottom: 2px;
+    margin-bottom: 3px;
+  }
+  .msg-time {
+    color: var(--text-dim);
   }
   .msg-body {
     display: inline-block;
+    max-width: 100%;
     padding: 8px 10px;
-    background: var(--bg-raised);
+    background: var(--input-bg);
     border: 1px solid var(--border);
     color: var(--text-primary);
     white-space: pre-wrap;
+    overflow-wrap: anywhere;
     word-break: break-word;
     text-align: left;
   }
   .msg.self .msg-body {
     background: var(--bg-active);
-    border-color: var(--accent);
+    border-color: var(--border-hover);
     color: var(--text-bright);
   }
   .retry-btn {

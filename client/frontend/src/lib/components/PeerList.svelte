@@ -286,7 +286,10 @@
     letter-spacing: 0.4px;
     min-height: calc(34px * var(--ui-scale));
   }
-  .self-row { background: var(--bg-surface); }
+  .self-row {
+    background: var(--bg-surface);
+    box-shadow: inset 2px 0 0 var(--border-hover);
+  }
   .col-name {
     display: flex;
     align-items: center;
@@ -362,12 +365,12 @@
     margin: 8px 0 4px;
   }
   .empty-desc { font-size: var(--font-size-xs); }
-  @media (max-width: 760px) {
-    .peer-table { --peer-cols: calc(88px * var(--ui-scale)) minmax(calc(90px * var(--ui-scale)), 1.4fr) calc(110px * var(--ui-scale)) calc(58px * var(--ui-scale)) calc(70px * var(--ui-scale)); }
+  @media (max-width: 860px) {
+    .peer-table { --peer-cols: calc(88px * var(--ui-scale)) minmax(calc(90px * var(--ui-scale)), 1.4fr) calc(114px * var(--ui-scale)) calc(58px * var(--ui-scale)) calc(70px * var(--ui-scale)); }
     .table-row { padding-left: 12px; padding-right: 12px; gap: 6px; }
     .col-path { display: none; }
   }
-  @media (max-width: 520px) {
+  @media (max-width: 560px) {
     .peer-table { --peer-cols: 16px minmax(0, 1fr) calc(96px * var(--ui-scale)) calc(48px * var(--ui-scale)) calc(64px * var(--ui-scale)); }
     .status-text { display: none; }
     .table-header-row .col-status { visibility: hidden; }

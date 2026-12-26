@@ -204,7 +204,7 @@ function createWindow(initialTheme = currentTheme) {
     show: false,
     autoHideMenuBar: true,
     backgroundColor: isLight ? '#f5f5f5' : '#050505',
-    title: 'Entangled VPN',
+    title: `Entangled VPN ${app.getVersion()}`,
     icon: windowIconPath(),
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
@@ -215,6 +215,20 @@ function createWindow(initialTheme = currentTheme) {
   })
 
   mainWindow.setMenuBarVisibility(false)
+  mainWindow.webContents.setZoomFactor(1)
+  mainWindow.webContents.setVisualZoomLevelLimits(1, 1).catch(() => {})
+  mainWindow.webContents.setWindowOpenHandler(({ url }) => {
+    if (/^https?:\/\//i.test(url)) {
+      shell.openExternal(url).catch(() => {})
+    }
+    return { action: 'deny' }
+  })
+  mainWindow.webContents.on('before-input-event', (event, input) => {
+    if (input.type !== 'keyDown') return
+    if ((input.control || input.meta) && !input.alt && ['=', '+', '-', '_', '0'].includes(input.key)) {
+      event.preventDefault()
+    }
+  })
   let shown = false
   const revealWindow = () => {
     if (shown || !mainWindow || mainWindow.isDestroyed()) return
@@ -306,6 +320,5 @@ ipcMain.handle('window:setBackgroundColour', (_evt, r, g, b) => {
   mainWindow.setBackgroundColor(`#${hex(r)}${hex(g)}${hex(b)}`)
 })
 
-// Unused but keeps import for potential external links later.
-void shell
+// Keep unused reference clean.
 void lineBufferWaiters

@@ -83,4 +83,4 @@ const runtime = {
 
 contextBridge.exposeInMainWorld('go', { main: { App } })
 contextBridge.exposeInMainWorld('runtime', runtime)
-contextBridge.exposeInMainWorld('entangledShell', { kind: 'electron' })
+contextBridge.exposeInMainWorld('entangledShell', { kind: 'electron', platform: process.platform })
