@@ -20,9 +20,12 @@
   let joining = ''
   let prevView = 'network'
   let menuOpen = null
+  let menuPos = { top: 0, left: 0 }
   let createDialog
   let joinDialog
   let confirmRequest = null
+
+  $: activeMenuRoom = menuOpen ? savedRooms.find(r => r.name === menuOpen) : null
 
   $: if ($pendingJoin) {
     joinName = $pendingJoin
@@ -41,11 +44,13 @@
     if (cfg.nickname) nickname = cfg.nickname
     window.addEventListener('keydown', onGlobalKey)
     window.addEventListener('click', onGlobalClick)
+    window.addEventListener('resize', onGlobalClick)
   })
 
   onDestroy(() => {
     window.removeEventListener('keydown', onGlobalKey)
     window.removeEventListener('click', onGlobalClick)
+    window.removeEventListener('resize', onGlobalClick)
   })
 
   function onGlobalKey(e) {
@@ -277,7 +282,18 @@
 
   function toggleMenu(e, name) {
     e.stopPropagation()
-    menuOpen = menuOpen === name ? null : name
+    if (menuOpen === name) {
+      menuOpen = null
+      return
+    }
+    const rect = e.currentTarget.getBoundingClientRect()
+    const menuWidth = 176
+    const estHeight = 160
+    const left = Math.max(8, Math.min(rect.right - menuWidth, window.innerWidth - menuWidth - 8))
+    const openAbove = rect.bottom + estHeight > window.innerHeight - 12 && rect.top > estHeight
+    const top = openAbove ? Math.max(8, rect.top - estHeight) : Math.min(rect.bottom + 4, window.innerHeight - 48)
+    menuPos = { top, left }
+    menuOpen = name
   }
 
   function menuAction(e, fn) {
@@ -325,7 +341,7 @@
     </button>
   </div>
 
-  <div class="network-list" role="list">
+  <div class="network-list" role="list" on:scroll={() => { if (menuOpen) menuOpen = null }}>
     {#each savedRooms as room (room.name)}
       <div
         class="network-item"
@@ -366,26 +382,6 @@
             title={$t.more_actions}
             on:click={(e) => toggleMenu(e, room.name)}
           >⋯</button>
-          {#if menuOpen === room.name}
-            <div class="overflow-menu" role="menu" tabindex="-1" on:click|stopPropagation on:keydown|stopPropagation>
-              <button type="button" role="menuitem" class="menu-item" on:click={(e) => menuAction(e, () => copyInvite(room))}>
-                {$t.copy_invite}
-              </button>
-              {#if $status.room === room.name}
-                <button type="button" role="menuitem" class="menu-item" on:click={(e) => menuAction(e, leaveRoom)}>
-                  {$t.leave}
-                </button>
-              {/if}
-              <button type="button" role="menuitem" class="menu-item danger" on:click={(e) => menuAction(e, () => removeSaved(room.name))}>
-                {$t.remove}
-              </button>
-              {#if $status.room === room.name && $status.isOwner}
-                <button type="button" role="menuitem" class="menu-item danger" on:click={(e) => menuAction(e, () => deleteNetwork(room.name))}>
-                  {$t.delete_room}
-                </button>
-              {/if}
-            </div>
-          {/if}
         </div>
       </div>
     {:else}
@@ -397,17 +393,50 @@
   </div>
 
   <div class="sidebar-footer">
-    <button class="btn settings-btn" on:click={() => {
-      if ($view === 'settings') {
-        $view = prevView
-      } else {
-        prevView = $view
-        $view = 'settings'
-      }
-    }}>
+    <button
+      class="btn settings-btn"
+      class:active={$view === 'settings'}
+      aria-pressed={$view === 'settings'}
+      on:click={() => {
+        if ($view === 'settings') {
+          $view = prevView
+        } else {
+          prevView = $view
+          $view = 'settings'
+        }
+      }}
+    >
       {$t.settings}
     </button>
   </div>
+
+  {#if activeMenuRoom}
+    <div
+      class="overflow-menu"
+      style="top: {menuPos.top}px; left: {menuPos.left}px;"
+      role="menu"
+      tabindex="-1"
+      on:click|stopPropagation
+      on:keydown|stopPropagation
+    >
+      <button type="button" role="menuitem" class="menu-item" on:click={(e) => menuAction(e, () => copyInvite(activeMenuRoom))}>
+        {$t.copy_invite}
+      </button>
+      {#if $status.room === activeMenuRoom.name}
+        <button type="button" role="menuitem" class="menu-item" on:click={(e) => menuAction(e, leaveRoom)}>
+          {$t.leave}
+        </button>
+      {/if}
+      <button type="button" role="menuitem" class="menu-item danger" on:click={(e) => menuAction(e, () => removeSaved(activeMenuRoom.name))}>
+        {$t.remove}
+      </button>
+      {#if $status.room === activeMenuRoom.name && $status.isOwner}
+        <button type="button" role="menuitem" class="menu-item danger" on:click={(e) => menuAction(e, () => deleteNetwork(activeMenuRoom.name))}>
+          {$t.delete_room}
+        </button>
+      {/if}
+    </div>
+  {/if}
 
   {#if showCreate}
     <div
@@ -633,16 +662,14 @@
     background: var(--bg-raised);
   }
   .overflow-menu {
-    position: absolute;
-    right: 0;
-    top: 100%;
+    position: fixed;
     z-index: var(--z-menu);
-    min-width: 160px;
+    min-width: 176px;
     background: var(--bg-raised);
-    border: 1px solid var(--border);
+    border: 1px solid var(--border-light);
     display: flex;
     flex-direction: column;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
   }
   .menu-item {
     background: none;
@@ -677,6 +704,11 @@
     width: 100%;
     min-height: 36px;
   }
+  .settings-btn.active {
+    background: var(--bg-active);
+    border-color: var(--border-hover);
+    color: var(--text-bright);
+  }
   .modal-overlay {
     position: fixed;
     inset: 0;
@@ -693,9 +725,10 @@
   }
   .modal {
     background: var(--bg-surface);
-    border: 1px solid var(--border);
+    border: 1px solid var(--border-light);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
     padding: 20px;
-    width: 320px;
+    width: min(340px, calc(100vw - 32px));
     max-height: 80vh;
     overflow-y: auto;
     display: flex;
@@ -705,18 +738,27 @@
   .modal h3 {
     font-size: var(--font-size);
     color: var(--text-bright);
-    font-weight: 500;
+    font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.06em;
   }
   .modal input {
     padding: 10px 10px;
     min-height: 40px;
-    border: 1px solid var(--border);
-    background: var(--bg-primary);
-    color: var(--text-primary);
+    border: 1px solid var(--border-light);
+    background: var(--input-bg);
+    color: var(--text-bright);
     font-size: var(--font-size);
     font-family: var(--font-mono);
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .modal input::placeholder {
+    color: var(--text-muted);
+  }
+  .modal input:focus {
+    outline: none;
+    border-color: var(--text-bright);
+    background: var(--input-bg-focus);
   }
   .modal input.invalid {
     border-color: var(--error);

@@ -20,11 +20,17 @@
   }
 
   $: {
-    if ($settings.theme === 'light') {
-      document.documentElement.classList.add('light-theme')
-    } else {
-      document.documentElement.classList.remove('light-theme')
-    }
+    const isLight = $settings.theme === 'light'
+    document.documentElement.classList.toggle('light-theme', isLight)
+    try {
+      if (isLight) {
+        window.runtime?.WindowSetLightTheme?.()
+        window.runtime?.WindowSetBackgroundColour?.(245, 245, 245, 255)
+      } else {
+        window.runtime?.WindowSetDarkTheme?.()
+        window.runtime?.WindowSetBackgroundColour?.(5, 5, 5, 255)
+      }
+    } catch (_) {}
   }
 
   let sidebarWidth = 220
@@ -44,7 +50,7 @@
   function onDragMove(e) {
     if (!isDragging) return
     const newWidth = startWidth + (e.clientX - startX)
-    sidebarWidth = Math.max(140, Math.min(400, newWidth))
+    sidebarWidth = Math.max(180, Math.min(400, newWidth))
   }
 
   function onDragEnd() {
@@ -207,7 +213,7 @@
 {/if}
 
 {#if $durableError}
-  <div class="error-strip" role="alert">
+  <div class="error-strip" class:connect-offset={$view === 'connect'} role="alert">
     <span class="error-strip-msg">{$durableError.msg}</span>
     <button type="button" class="error-strip-dismiss" on:click={clearDurableError} aria-label={$t.dismiss_error}>
       {$t.dismiss_error}
@@ -320,6 +326,9 @@
     color: var(--error);
     font-size: var(--font-size-sm);
     animation: slideUp 0.18s ease-out;
+  }
+  .error-strip.connect-offset {
+    bottom: 16px;
   }
   .error-strip-msg {
     flex: 1;

@@ -198,14 +198,17 @@
 <style>
   .connect-view {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: safe center;
     width: 100%;
     height: 100%;
     padding: 32px 24px;
+    overflow-y: auto;
   }
   .connect-form, .connected-info {
     width: min(360px, 100%);
+    margin: auto 0;
     display: flex;
     flex-direction: column;
     gap: 16px;
@@ -258,12 +261,13 @@
     transition: border-color 0.15s ease, background 0.15s ease;
   }
   input::placeholder {
-    color: var(--text-dim);
+    color: var(--text-muted);
   }
   input:hover:not(:disabled) {
     border-color: var(--border-hover);
   }
   input:focus {
+    outline: none;
     border-color: var(--text-bright);
     background: var(--input-bg-focus);
   }

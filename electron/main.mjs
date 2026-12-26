@@ -1,4 +1,4 @@
-import { app, BrowserWindow, clipboard, ipcMain, shell } from 'electron'
+import { app, BrowserWindow, clipboard, ipcMain, Menu, nativeTheme, shell } from 'electron'
 import { spawn, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { createInterface } from 'node:readline'
@@ -7,11 +7,12 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
-const isDev = process.argv.includes('--dev') || !app.isPackaged
+const isDev = process.argv.includes('--dev')
 
 let mainWindow = null
 let sidecar = null
 let sidecarReady = false
+let currentTheme = 'dark'
 const pending = new Map()
 let nextId = 1
 const lineBufferWaiters = []
@@ -184,14 +185,27 @@ async function waitSidecarReady(ms = 8000) {
   }
 }
 
-function createWindow() {
+function windowIconPath() {
+  const file = process.platform === 'win32' ? 'icon.ico' : 'icon.png'
+  const p = path.join(__dirname, 'build', file)
+  return fs.existsSync(p) ? p : undefined
+}
+
+function createWindow(initialTheme = currentTheme) {
+  const isLight = initialTheme === 'light'
+  currentTheme = isLight ? 'light' : 'dark'
+  nativeTheme.themeSource = currentTheme
+
   mainWindow = new BrowserWindow({
     width: 1100,
     height: 720,
     minWidth: 720,
     minHeight: 480,
-    backgroundColor: '#080808',
+    show: false,
+    autoHideMenuBar: true,
+    backgroundColor: isLight ? '#f5f5f5' : '#050505',
     title: 'Entangled VPN',
+    icon: windowIconPath(),
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,
@@ -200,8 +214,27 @@ function createWindow() {
     },
   })
 
+  mainWindow.setMenuBarVisibility(false)
+  let shown = false
+  const revealWindow = () => {
+    if (shown || !mainWindow || mainWindow.isDestroyed()) return
+    shown = true
+    mainWindow.show()
+  }
+  const revealTimer = setTimeout(revealWindow, 2500)
+  mainWindow.once('ready-to-show', () => {
+    clearTimeout(revealTimer)
+    revealWindow()
+  })
+  mainWindow.webContents.on('did-fail-load', (_evt, code, desc) => {
+    console.error(`UI failed to load (${code}): ${desc}`)
+    clearTimeout(revealTimer)
+    revealWindow()
+  })
+
   const index = path.join(uiRoot(), 'index.html')
   if (!fs.existsSync(index)) {
+    clearTimeout(revealTimer)
     throw new Error(`UI missing at ${index} — run npm run build:ui`)
   }
   mainWindow.loadFile(index)
@@ -211,17 +244,23 @@ function createWindow() {
   }
 
   mainWindow.on('closed', () => {
+    clearTimeout(revealTimer)
     mainWindow = null
   })
 }
 
 app.whenReady().then(async () => {
+  Menu.setApplicationMenu(null)
   startSidecar()
   await waitSidecarReady()
-  createWindow()
+  try {
+    const cfg = await callSidecar('LoadConfig', [])
+    if (cfg && cfg.theme === 'light') currentTheme = 'light'
+  } catch (_) {}
+  createWindow(currentTheme)
 
   app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) createWindow()
+    if (BrowserWindow.getAllWindows().length === 0) createWindow(currentTheme)
   })
 })
 
@@ -250,6 +289,21 @@ ipcMain.handle('window:isFullscreen', () => {
 
 ipcMain.handle('window:setFullscreen', (_evt, on) => {
   if (mainWindow) mainWindow.setFullScreen(!!on)
+})
+
+ipcMain.handle('window:setTheme', (_evt, theme) => {
+  const isLight = theme === 'light'
+  currentTheme = isLight ? 'light' : 'dark'
+  nativeTheme.themeSource = currentTheme
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.setBackgroundColor(isLight ? '#f5f5f5' : '#050505')
+  }
+})
+
+ipcMain.handle('window:setBackgroundColour', (_evt, r, g, b) => {
+  if (!mainWindow || mainWindow.isDestroyed()) return
+  const hex = (n) => Math.max(0, Math.min(255, Number(n) || 0)).toString(16).padStart(2, '0')
+  mainWindow.setBackgroundColor(`#${hex(r)}${hex(g)}${hex(b)}`)
 })
 
 // Unused but keeps import for potential external links later.

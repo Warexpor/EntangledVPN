@@ -204,8 +204,8 @@
   .ip-badge {
     box-sizing: border-box;
     flex-shrink: 0;
-    padding: 0 8px;
-    height: 22px;
+    padding: 3px 9px;
+    min-height: calc(24px * var(--ui-scale));
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -215,7 +215,8 @@
     color: var(--text-secondary);
     border: 1px solid var(--border);
     cursor: pointer;
-    line-height: 1;
+    line-height: 1.1;
+    transition: border-color 0.12s ease, color 0.12s ease;
   }
   .ip-badge:hover { border-color: var(--border-hover); color: var(--text-bright); }
   .room-chat-btn {
@@ -227,24 +228,27 @@
     color: var(--text-secondary);
     font-family: var(--font-mono);
     font-size: var(--font-size-xs);
-    padding: 0 10px;
-    height: 22px;
+    padding: 3px 10px;
+    min-height: calc(24px * var(--ui-scale));
     display: inline-flex;
     align-items: center;
     cursor: pointer;
     position: relative;
-    line-height: 1;
+    line-height: 1.1;
+    transition: border-color 0.12s ease, color 0.12s ease, background 0.12s ease;
   }
-  .room-chat-btn:hover { color: var(--text-bright); border-color: var(--border-hover); }
+  .room-chat-btn:hover { color: var(--text-bright); border-color: var(--border-hover); background: var(--bg-raised); }
   .badge {
-    display: inline-block;
-    min-width: 14px;
-    padding: 0 4px;
-    margin-left: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: calc(16px * var(--ui-scale));
+    padding: 1px 4px;
+    margin-left: 5px;
     background: var(--accent);
     color: var(--accent-ink);
-    font-size: 10px;
-    line-height: 14px;
+    font-size: var(--font-size-xs);
+    line-height: 1.2;
     text-align: center;
   }
   .peer-table {
@@ -252,7 +256,7 @@
     overflow: auto;
     min-height: 0;
     min-width: 0;
-    --peer-cols: 92px minmax(0, 1.4fr) 118px 64px 80px 72px;
+    --peer-cols: calc(96px * var(--ui-scale)) minmax(calc(110px * var(--ui-scale)), 1.4fr) calc(124px * var(--ui-scale)) calc(68px * var(--ui-scale)) calc(86px * var(--ui-scale)) calc(74px * var(--ui-scale));
   }
   .table-row {
     display: grid;
@@ -260,9 +264,13 @@
     gap: 8px;
     align-items: center;
     padding: 0 16px;
-    min-height: 40px;
+    min-height: calc(40px * var(--ui-scale));
     border-bottom: 1px solid var(--border-deep);
     font-size: var(--font-size-sm);
+    transition: background 0.1s ease;
+  }
+  .table-row:not(.table-header-row):not(.self-row):hover {
+    background: var(--bg-hover);
   }
   .table-row > * {
     min-width: 0;
@@ -276,7 +284,7 @@
     text-transform: uppercase;
     font-size: var(--font-size-xs);
     letter-spacing: 0.4px;
-    min-height: 32px;
+    min-height: calc(34px * var(--ui-scale));
   }
   .self-row { background: var(--bg-surface); }
   .col-name {
@@ -326,15 +334,20 @@
   }
   .row-btn {
     background: transparent;
-    border: none;
+    border: 1px solid transparent;
     color: var(--text-muted);
     cursor: pointer;
     font-family: var(--font-mono);
-    min-width: 32px;
-    min-height: 32px;
-    padding: 0;
+    min-width: calc(30px * var(--ui-scale));
+    min-height: calc(30px * var(--ui-scale));
+    padding: 0 4px;
+    transition: color 0.12s ease, border-color 0.12s ease, background 0.12s ease;
   }
-  .row-btn:hover:not(:disabled) { color: var(--text-bright); }
+  .row-btn:hover:not(:disabled) {
+    color: var(--text-bright);
+    border-color: var(--border-light);
+    background: var(--bg-raised);
+  }
   .row-btn:disabled {
     opacity: 0.35;
     cursor: not-allowed;
@@ -350,12 +363,12 @@
   }
   .empty-desc { font-size: var(--font-size-xs); }
   @media (max-width: 760px) {
-    .peer-table { --peer-cols: 92px minmax(0, 1.4fr) 110px 56px 72px; }
+    .peer-table { --peer-cols: calc(88px * var(--ui-scale)) minmax(calc(90px * var(--ui-scale)), 1.4fr) calc(110px * var(--ui-scale)) calc(58px * var(--ui-scale)) calc(70px * var(--ui-scale)); }
     .table-row { padding-left: 12px; padding-right: 12px; gap: 6px; }
     .col-path { display: none; }
   }
   @media (max-width: 520px) {
-    .peer-table { --peer-cols: 16px minmax(0, 1fr) 96px 48px 64px; }
+    .peer-table { --peer-cols: 16px minmax(0, 1fr) calc(96px * var(--ui-scale)) calc(48px * var(--ui-scale)) calc(64px * var(--ui-scale)); }
     .status-text { display: none; }
     .table-header-row .col-status { visibility: hidden; }
   }

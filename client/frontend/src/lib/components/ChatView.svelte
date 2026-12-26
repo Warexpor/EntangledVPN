@@ -188,8 +188,8 @@
     /* height/padding/border from .panel-header */
   }
   .back-btn {
-    width: 28px;
-    height: 28px;
+    width: calc(28px * var(--ui-scale));
+    height: calc(28px * var(--ui-scale));
     display: flex;
     align-items: center;
     justify-content: center;
@@ -199,6 +199,12 @@
     cursor: pointer;
     font-family: var(--font-mono);
     flex-shrink: 0;
+    transition: border-color 0.12s ease, color 0.12s ease, background 0.12s ease;
+  }
+  .back-btn:hover {
+    color: var(--text-bright);
+    border-color: var(--border-hover);
+    background: var(--bg-raised);
   }
   .chat-title {
     min-width: 0;
@@ -263,6 +269,7 @@
   }
   .chat-input-area {
     display: flex;
+    align-items: flex-end;
     gap: 8px;
     padding: 12px 16px;
     border-top: 1px solid var(--border);
@@ -271,24 +278,35 @@
   textarea {
     flex: 1;
     resize: none;
-    background: var(--bg-raised);
-    border: 1px solid var(--border);
-    color: var(--text-primary);
+    background: var(--input-bg);
+    border: 1px solid var(--border-light);
+    color: var(--text-bright);
     padding: 8px 10px;
     font-family: var(--font-mono);
     font-size: var(--font-size);
-    min-height: 36px;
+    min-height: calc(36px * var(--ui-scale));
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  textarea::placeholder { color: var(--text-muted); }
+  textarea:focus {
+    outline: none;
+    border-color: var(--text-bright);
+    background: var(--input-bg-focus);
   }
   textarea:disabled { opacity: 0.5; }
   .send-btn {
     background: var(--accent);
     color: var(--accent-ink);
     border: none;
+    min-height: calc(36px * var(--ui-scale));
     padding: 0 16px;
     cursor: pointer;
     font-family: var(--font-mono);
+    font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.08em;
+    transition: background 0.12s ease, opacity 0.12s ease;
   }
+  .send-btn:hover:not(:disabled) { background: var(--accent-hover); }
   .send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 </style>

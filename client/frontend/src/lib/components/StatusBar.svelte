@@ -115,7 +115,7 @@
   .status-right {
     flex: 1 1 auto;
     justify-content: flex-end;
-    opacity: 0.85;
+    opacity: 0.92;
   }
   .status-item {
     display: inline-flex;
@@ -134,9 +134,9 @@
     box-sizing: border-box;
     flex-shrink: 0;
     align-self: center;
-    height: 20px;
+    min-height: calc(20px * var(--ui-scale));
     margin: 0;
-    padding: 0 9px;
+    padding: 2px 9px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -147,10 +147,11 @@
     font-size: var(--font-size-xs);
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    line-height: 1;
+    line-height: 1.1;
+    transition: background 0.12s ease;
   }
   .disconnect-btn:hover:not(:disabled) {
-    background: rgba(226, 61, 61, 0.1);
+    background: var(--error-surface);
   }
   .disconnect-btn:focus-visible {
     outline-offset: 1px;

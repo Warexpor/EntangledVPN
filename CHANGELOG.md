@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 1.5.0 — 2026-12-26
+
+### Fixed
+
+- **Windows native window chrome (Wails + Electron):** Wails now applies Windows dark/light custom titlebar and border theme matching the monochrome showcase aesthetic; Electron hides the classic Windows menu bar, sets the app icon, waits for `ready-to-show`, and syncs `nativeTheme` + background colour with the in-app theme toggle
+- **Electron asset & font loading:** Vite now builds with `base: './'` so JS, CSS, and the bundled `Bungee` font resolve reliably under Electron `file://` as well as Wails; removed unused 383 KB `galaxy.jpg` and made Electron's `build:ui` script cross-platform without `bash -c`
+- **Windows form controls & scrollbars:** Added `color-scheme: dark` / `light`, custom monochrome checkboxes, radios, `<select>` chevrons, range sliders, visible thin scrollbars, and light-theme text selection styling
+- **Layout, clipping, and UI scaling:** Settings now uses the shared `.panel-header` bar and right-edge scroll container; Sidebar overflow menus render in a viewport-clamped fixed layer instead of clipping inside `.network-list`; Connect screen scrolls cleanly on short viewports; UI scale live-previews while dragging and scales panel headers, status bar, badges, and peer table columns
+- **Space backdrop & polish:** Crisp HiDPI-friendly starfield and subtle light-theme backdrop, restrained amber warning tokens for readable status/reconnect banners, active Settings button indicator, and consistent hover/focus states across Chat and PeerList
+
 ## 1.4.1 — 2026-09-17
 
 ### Changed

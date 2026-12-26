@@ -1,6 +1,6 @@
 {
   "name": "entangledvpn-electron",
-  "version": "1.4.1",
+  "version": "1.5.0",
   "private": true,
   "description": "Entangled VPN — Electron shell (Linux primary; Windows optional)",
   "main": "main.mjs",
@@ -8,7 +8,7 @@
   "scripts": {
     "postinstall": "bash scripts/ensure-electron.sh || true",
     "build:sidecar": "bash scripts/build-sidecar.sh",
-    "build:ui": "npm --prefix ../client/frontend install && bash -c 'cd ../client/frontend && npx vite build --base=./ --outDir ../../electron/ui-dist --emptyOutDir'",
+    "build:ui": "npm --prefix ../client/frontend install && npm --prefix ../client/frontend run build -- --base=./ --outDir ../../electron/ui-dist --emptyOutDir",
     "build": "npm run build:sidecar && npm run build:ui",
     "start": "bash scripts/ensure-electron.sh && npm run build:sidecar && electron .",
     "dev": "bash scripts/ensure-electron.sh && npm run build:sidecar && electron . --dev",

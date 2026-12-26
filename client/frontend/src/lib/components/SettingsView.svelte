@@ -1,5 +1,5 @@
 <script>
-  import { onMount } from 'svelte'
+  import { onMount, onDestroy } from 'svelte'
   import { settings, addNotification } from '../stores/app.js'
   import { t, setLang, currentLang, fmt } from '../locales/index.js'
   import ConfirmDialog from './ConfirmDialog.svelte'
@@ -98,6 +98,7 @@
   function onScaleInput(e) {
     const n = Math.min(150, Math.max(75, Number(e.target.value) || 100))
     cfg.uiScale = n
+    document.documentElement.style.setProperty('--ui-scale', String(n / 100))
   }
 
   function onScaleChange() {
@@ -168,11 +169,19 @@
       }
     } catch (e) {}
   })
+
+  onDestroy(() => {
+    const savedScale = Math.min(150, Math.max(75, Number($settings.uiScale) || 100))
+    document.documentElement.style.setProperty('--ui-scale', String(savedScale / 100))
+  })
 </script>
 
 <div class="settings-view">
-  <h2 class="settings-title">{$t.settings_title}</h2>
+  <div class="settings-header panel-header">
+    <h2>{$t.settings_title}</h2>
+  </div>
   <div class="settings-content">
+  <div class="settings-inner">
   {#if needsReconnect}
     <p class="reconnect-banner" role="status">{$t.notif_reconnect_required}</p>
   {/if}
@@ -340,6 +349,7 @@
     <button class="btn btn-reset" on:click={resetDefaults}>{$t.reset}</button>
     <div class="ver">v{version}</div>
   </div>
+  </div>
 </div>
 </div>
 
@@ -348,24 +358,17 @@
     display: flex;
     flex-direction: column;
     height: 100%;
-    padding: 24px 32px;
     min-width: 0;
+    min-height: 0;
   }
   .settings-content {
     flex: 1;
     overflow-y: auto;
     min-height: 0;
-    height: 0;
-    width: min(680px, 100%);
+    padding: 24px 32px 32px;
   }
-  .settings-title {
-    font-size: calc(var(--font-size) * 1.35);
-    color: var(--text-bright);
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    font-weight: 500;
-    margin-bottom: 20px;
-    line-height: 1.2;
+  .settings-inner {
+    width: min(680px, 100%);
   }
   .reconnect-banner {
     background: var(--bg-raised);
@@ -410,9 +413,10 @@
   }
   .toggle-row {
     align-items: flex-start;
+    cursor: pointer;
   }
   .setting-label {
-    min-width: 140px;
+    min-width: calc(148px * var(--ui-scale));
     color: var(--text-secondary);
     font-size: var(--font-size-sm);
     line-height: 1.3;
@@ -433,45 +437,150 @@
   }
   input[type="text"], input[type="password"], input[type="number"], select {
     flex: 1;
-    background: var(--bg-raised);
-    border: 1px solid var(--border);
-    color: var(--text-primary);
+    background: var(--input-bg);
+    border: 1px solid var(--border-light);
+    color: var(--text-bright);
     padding: 8px 10px;
     min-height: 36px;
     font-family: var(--font-mono);
     font-size: var(--font-size-sm);
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  input[type="text"]::placeholder,
+  input[type="password"]::placeholder,
+  input[type="number"]::placeholder {
+    color: var(--text-muted);
+  }
+  input[type="text"]:hover,
+  input[type="password"]:hover,
+  input[type="number"]:hover,
+  select:hover {
+    border-color: var(--border-hover);
+  }
+  input[type="text"]:focus,
+  input[type="password"]:focus,
+  input[type="number"]:focus,
+  select:focus {
+    outline: none;
+    border-color: var(--text-bright);
+    background: var(--input-bg-focus);
+  }
+  select {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 30px;
+    cursor: pointer;
+    background-image: linear-gradient(45deg, transparent 50%, var(--text-secondary) 50%),
+                      linear-gradient(135deg, var(--text-secondary) 50%, transparent 50%);
+    background-position: calc(100% - 14px) 50%, calc(100% - 9px) 50%;
+    background-size: 5px 5px, 5px 5px;
+    background-repeat: no-repeat;
   }
   input[type="checkbox"] {
     box-sizing: border-box;
-    appearance: auto;
-    -webkit-appearance: checkbox;
+    appearance: none;
+    -webkit-appearance: none;
     width: 16px;
     height: 16px;
     min-width: 16px;
     min-height: 16px;
     max-width: 16px;
     max-height: 16px;
-    margin: 3px 0 0;
+    margin: 2px 0 0;
     padding: 0;
     flex: none;
-    accent-color: var(--accent);
+    border: 1px solid var(--border-hover);
+    background: var(--input-bg);
+    display: inline-grid;
+    place-content: center;
+    cursor: pointer;
+    transition: background 0.12s ease, border-color 0.12s ease;
+  }
+  input[type="checkbox"]:hover {
+    border-color: var(--text-bright);
+  }
+  input[type="checkbox"]:checked {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  input[type="checkbox"]:checked::after {
+    content: '';
+    width: 4px;
+    height: 8px;
+    border: solid var(--accent-ink);
+    border-width: 0 2px 2px 0;
+    transform: translateY(-1px) rotate(45deg);
   }
   input[type="radio"] {
-    accent-color: var(--accent);
+    box-sizing: border-box;
+    appearance: none;
+    -webkit-appearance: none;
+    width: 15px;
+    height: 15px;
+    min-width: 15px;
+    min-height: 15px;
+    margin: 0;
+    border: 1px solid var(--border-hover);
+    background: var(--input-bg);
+    display: inline-grid;
+    place-content: center;
+    cursor: pointer;
+    transition: border-color 0.12s ease;
   }
-  .radio-group { display: flex; gap: 12px; }
+  input[type="radio"]:hover {
+    border-color: var(--text-bright);
+  }
+  input[type="radio"]:checked {
+    border-color: var(--accent);
+  }
+  input[type="radio"]:checked::after {
+    content: '';
+    width: 7px;
+    height: 7px;
+    background: var(--accent);
+  }
+  .radio-group { display: flex; gap: 16px; }
   .radio-option {
     display: flex;
     align-items: center;
-    gap: 6px;
-    color: var(--text-secondary);
+    gap: 8px;
+    color: var(--text-primary);
     font-size: var(--font-size-sm);
     min-height: 32px;
+    cursor: pointer;
   }
   .scale-row input[type="range"] {
     flex: 1;
     min-width: 120px;
-    accent-color: var(--accent);
+    appearance: none;
+    -webkit-appearance: none;
+    height: 20px;
+    background: transparent;
+    cursor: pointer;
+  }
+  .scale-row input[type="range"]::-webkit-slider-runnable-track {
+    height: 2px;
+    background: var(--border-light);
+  }
+  .scale-row input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 12px;
+    height: 12px;
+    margin-top: -5px;
+    background: var(--accent);
+    border: 1px solid var(--accent);
+  }
+  .scale-row input[type="range"]::-moz-range-track {
+    height: 2px;
+    background: var(--border-light);
+  }
+  .scale-row input[type="range"]::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    border-radius: 0;
+    background: var(--accent);
+    border: 1px solid var(--accent);
   }
   .scale-value {
     min-width: 44px;
@@ -499,7 +608,7 @@
   .btn-check:disabled, .btn-update:disabled { opacity: 0.5; cursor: default; }
   .ver { margin-left: auto; color: var(--text-dim); font-size: var(--font-size-xs); }
   @media (max-width: 640px) {
-    .settings-view { padding: 18px 16px; }
+    .settings-content { padding: 18px 16px 24px; }
     .setting-row {
       align-items: stretch;
       flex-wrap: wrap;

@@ -70,6 +70,15 @@ const runtime = {
   WindowUnfullscreen() {
     return ipcRenderer.invoke('window:setFullscreen', false)
   },
+  WindowSetDarkTheme() {
+    return ipcRenderer.invoke('window:setTheme', 'dark')
+  },
+  WindowSetLightTheme() {
+    return ipcRenderer.invoke('window:setTheme', 'light')
+  },
+  WindowSetBackgroundColour(r, g, b, _a) {
+    return ipcRenderer.invoke('window:setBackgroundColour', r, g, b)
+  },
 }
 
 contextBridge.exposeInMainWorld('go', { main: { App } })
